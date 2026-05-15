@@ -28,7 +28,7 @@ fun DashboardScreen(
     sessions: List<Session>,
     onCreateSession: () -> Unit,
     onEditSessions: () -> Unit,
-    onOpenPomodoro: (Int, String) -> Unit,
+    onOpenPomodoro: (Int, String, Int) -> Unit,
     onOpenStats: () -> Unit
 ) {
     val tabs = listOf("Sessions", "Pomodoro", "Stats")
@@ -99,7 +99,7 @@ fun DashboardScreen(
                 1 -> {
                     // Navigate to Pomodoro and reset tab
                     LaunchedEffect(Unit) {
-                        onOpenPomodoro(-1, "")
+                        onOpenPomodoro(-1, "", 25)
                         selectedTabIndex = 0
                     }
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -124,7 +124,7 @@ fun DashboardScreen(
 @Composable
 fun SessionsTab(
     sessions: List<Session>,
-    onOpenPomodoro: (Int, String) -> Unit
+    onOpenPomodoro: (Int, String, Int) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -170,7 +170,7 @@ fun SessionsTab(
             ) {
                 items(sessions) { session ->
                     SessionCard(session = session, onClick = {
-                        onOpenPomodoro(session.id, session.name)
+                        onOpenPomodoro(session.id, session.name, session.defaultDuration)
                     })
                 }
             }

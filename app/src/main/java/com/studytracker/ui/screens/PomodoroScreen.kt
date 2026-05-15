@@ -1,7 +1,7 @@
 package com.studytracker.ui.screens
 
-import android.R.attr.delay
 import android.app.Activity
+import android.view.View
 import android.view.WindowManager
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -34,6 +34,7 @@ import kotlinx.coroutines.delay
 fun PomodoroScreen(
     sessionId: Int,
     sessionName: String,
+    durationMinutes: Int = 25,
     onBack: () -> Unit,
     onSessionComplete: (Int, String, Long, Long, SessionStatus) -> Unit
 ) {
@@ -42,13 +43,13 @@ fun PomodoroScreen(
     val activity = context as? Activity
 
     var totalSeconds by remember {
-        mutableStateOf(if (isFreeSession) 25 * 60 else 25 * 60)
+        mutableIntStateOf(if (isFreeSession) 25 * 60 else durationMinutes * 60)
     }
-    var remainingSeconds by remember { mutableStateOf(totalSeconds) }
+    var remainingSeconds by remember { mutableIntStateOf(totalSeconds) }
     var isRunning by remember { mutableStateOf(false) }
     var isFinished by remember { mutableStateOf(false) }
-    var customMinutes by remember { mutableStateOf("25") }
-    var sessionStartTime by remember { mutableStateOf(0L) }
+    var customMinutes by remember { mutableStateOf(if (isFreeSession) "25" else durationMinutes.toString()) }
+    var sessionStartTime by remember { mutableLongStateOf(0L) }
     var showFinishDialog by remember { mutableStateOf(false) }
 
     val progress = if (totalSeconds > 0) remainingSeconds.toFloat() / totalSeconds else 0f
@@ -68,15 +69,27 @@ fun PomodoroScreen(
         label = "timer_color"
     )
 
-    // Keep screen awake while running (Unit 1)
+    // Keep screen awake and immersive while running (Unit 1/6)
     DisposableEffect(isRunning) {
-        if (isRunning) {
+        if (isRunning && !isFreeSession) {
+            activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            @Suppress("DEPRECATION")
+            activity?.window?.decorView?.systemUiVisibility = (
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                or View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            )
+        } else if (isRunning) {
             activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } else {
             activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            @Suppress("DEPRECATION")
+            activity?.window?.decorView?.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
         }
         onDispose {
             activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            @Suppress("DEPRECATION")
+            activity?.window?.decorView?.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
         }
     }
 
