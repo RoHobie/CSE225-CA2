@@ -1,0 +1,13 @@
+package com.studytracker.ui.navigation
+
+sealed class Screen(val route: String) {
+    object Splash : Screen("splash")
+    object Dashboard : Screen("dashboard")
+    object CreateSession : Screen("create_session")
+    object EditSessions : Screen("edit_sessions")
+    object Pomodoro : Screen("pomodoro?sessionId={sessionId}&sessionName={sessionName}") {
+        fun createRoute(sessionId: Int = -1, sessionName: String = "") =
+            "pomodoro?sessionId=$sessionId&sessionName=$sessionName"
+    }
+    object Stats : Screen("stats")
+}
